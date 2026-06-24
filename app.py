@@ -14,14 +14,11 @@ from sklearn.metrics import confusion_matrix, classification_report
 import warnings
 warnings.filterwarnings("ignore")
 
-# ── Page config ──────────────────────────────────────────────────────────────
 st.set_page_config(
     page_title="Medical PCA — Breast Cancer",
     page_icon="🔬",
     layout="wide",
 )
-
-# ── Custom CSS ────────────────────────────────────────────────────────────────
 st.markdown("""
 <style>
     .main { background-color: #0f1117; }
@@ -66,7 +63,6 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# ── Load & cache data ─────────────────────────────────────────────────────────
 @st.cache_data
 def load_data():
     data = load_breast_cancer()
@@ -81,11 +77,8 @@ def run_pca(variance_threshold):
     scaler = StandardScaler()
     X_scaled = scaler.fit_transform(X)
 
-    # PCA with threshold
     pca = PCA(n_components=variance_threshold)
     X_reduced = pca.fit_transform(X_scaled)
-
-    # Full PCA for scree
     pca_full = PCA()
     pca_full.fit(X_scaled)
 
@@ -107,8 +100,6 @@ def run_benchmarks(variance_threshold):
             "reduced_std":    red.std(),
         }
     return results
-
-# ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
     st.markdown("## ⚙️ Controls")
     variance_threshold = st.slider(
@@ -131,20 +122,14 @@ with st.sidebar:
     st.markdown("### 🏷️ Techniques Used")
     for tag in ["PCA", "StandardScaler", "Logistic Regression", "SVM", "5-Fold CV", "Scikit-learn"]:
         st.markdown(f"<span class='tag'>{tag}</span>", unsafe_allow_html=True)
-
-# ── Load data ─────────────────────────────────────────────────────────────────
 X_scaled, X_reduced, y, pca, pca_full, feature_names = run_pca(variance_threshold)
 n_components = pca.n_components_
 actual_variance = pca.explained_variance_ratio_.sum() * 100
 feature_reduction = (1 - n_components / 30) * 100
 benchmark_results = run_benchmarks(variance_threshold)
-
-# ── Header ────────────────────────────────────────────────────────────────────
 st.markdown("# 🔬 Medical Dimensionality Reduction")
 st.markdown("**PCA applied to breast cancer diagnosis — comparing model performance before and after feature reduction**")
 st.markdown("---")
-
-# ── Top metrics ───────────────────────────────────────────────────────────────
 c1, c2, c3, c4 = st.columns(4)
 with c1:
     st.markdown(f"""
@@ -172,7 +157,6 @@ with c4:
         <div class='metric-label'>LR Accuracy (Reduced)</div>
     </div>""", unsafe_allow_html=True)
 
-# ── Section 1: Scree Plot + Cumulative Variance ───────────────────────────────
 st.markdown("<div class='section-header'>📈 Scree Plot & Cumulative Variance</div>", unsafe_allow_html=True)
 
 col1, col2 = st.columns(2)
@@ -218,7 +202,6 @@ with col2:
     st.pyplot(fig)
     plt.close()
 
-# ── Section 2: 2D Scatter ─────────────────────────────────────────────────────
 st.markdown("<div class='section-header'>🔵 2D Cluster Separation (PC1 vs PC2)</div>", unsafe_allow_html=True)
 
 col1, col2 = st.columns([2, 1])
@@ -261,7 +244,6 @@ with col2:
     </div>
     """, unsafe_allow_html=True)
 
-# ── Section 3: Model Benchmarks ───────────────────────────────────────────────
 st.markdown("<div class='section-header'>🤖 Model Performance — Original vs PCA-Reduced</div>",
             unsafe_allow_html=True)
 
@@ -327,7 +309,6 @@ with col2:
     </div>
     """, unsafe_allow_html=True)
 
-# ── Section 4: Feature Loadings Heatmap ──────────────────────────────────────
 st.markdown("<div class='section-header'>🧬 Feature Contributions to Principal Components</div>",
             unsafe_allow_html=True)
 
@@ -359,14 +340,12 @@ with col2:
                 "<br><br>These features dominate variance across all principal components.</div>",
                 unsafe_allow_html=True)
 
-# ── Section 5: Raw Data Explorer ─────────────────────────────────────────────
 with st.expander("📋 View Raw Dataset"):
     X_df, y_df, labels, _ = load_data()
     display_df = X_df.copy()
     display_df["Diagnosis"] = y_df.map({0: "Malignant", 1: "Benign"})
     st.dataframe(display_df.head(50), use_container_width=True)
 
-# ── Footer ────────────────────────────────────────────────────────────────────
 st.markdown("---")
 st.markdown(
     "<p style='text-align:center; color:#4a5080; font-size:0.8rem;'>"
